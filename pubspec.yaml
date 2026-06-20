@@ -1,0 +1,31 @@
+name: mystory
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_dotenv: ^6.0.1
+
+  # 필수 라이브러리 추가
+  cupertino_icons: ^1.0.8
+  supabase_flutter: ^2.8.1       # Supabase 데이터 연동용
+  home_widget: ^0.9.0           # 안드로이드 홈 화면 위젯용
+  intl: ^0.20.2
+  table_calendar: ^3.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # 추가로 사용할 이미지나 폰트가 생기면 이 아래에 assets 섹션을 만드세요.
+  assets:
+    # assets: 아랫줄에 공백 '4칸' 띄우고 하이픈(-)과 한 칸 공백 후 .env
+    - .env
