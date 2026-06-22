@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../constants.dart';
 import 'calendar_screen.dart';
+import 'map_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:home_widget/home_widget.dart';
@@ -250,6 +251,33 @@ class _MainDashboardState extends State<MainDashboard> {
                     SizedBox(height: 5),
                     Text("관심 종목 확인하러 가기", style: TextStyle(color: Colors.white70)),
                   ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              // 나의 지도 섹션
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const MapScreen()),
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(25),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Color(0xFF00B4DB), Color(0xFF0083B0)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [BoxShadow(color: const Color(0xFF0083B0).withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 5))],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text("🗺️ 나의 지도", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 5),
+                      Text("나만의 장소 확인하러 가기", style: TextStyle(color: Colors.white70)),
+                    ],
+                  ),
                 ),
               ),
             ],

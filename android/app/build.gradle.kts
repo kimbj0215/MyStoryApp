@@ -1,11 +1,22 @@
+// 1. 맨 윗부분에 필요한 라이브러리를 추가(import) 했습니다.
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-android {
+// 2. 에러가 나던 코드를 안전한 방식으로 변경했습니다.
+val env = Properties()
+val envFile = rootProject.file("../.env")
+if (envFile.exists()) {
+    env.load(FileInputStream(envFile))
+}
+val googleMapsApiKey = env.getProperty("GOOGLE_MAPS_API_KEY") ?: ""
 
+android {
     namespace = "com.example.mystory"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -25,6 +36,7 @@ android {
         targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
     }
 
     buildTypes {
@@ -38,23 +50,12 @@ flutter {
     source = "../.."
 }
 
-// ★ 이 위치에 작성해야 합니다.
-// android/app/build.gradle.kts
-
-// android/app/build.gradle.kts 파일의 최하단부 설정
-
 dependencies {
-    // 코틀린 기본 자원 라이브러리만 남겨둡니다.
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.0"))
 }
 
-// -------------------------------------------------------------
-// ★ 여기에 이 코드를 추가하여 외부 라이브러리 버전만 강제로 낮춥니다.
-// -------------------------------------------------------------
 configurations.all {
     resolutionStrategy {
-        // 안드로이드 37을 요구하는 최신 glance 패키지들을
-        // 유저님의 현재 환경(안드로이드 36)에 맞는 안정 버전으로 강제 고정합니다.
         force("androidx.glance:glance-appwidget:1.1.0")
         force("androidx.glance:glance:1.1.0")
         force("androidx.compose.remote:remote-creation-android:1.0.0-alpha05")
