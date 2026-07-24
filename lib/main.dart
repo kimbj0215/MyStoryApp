@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-
+import 'login_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env"); // 추가
@@ -26,8 +26,22 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.indigo),
-      // ★ 시작 화면을 SchedulePage에서 MainDashboard로 변경합니다.
-      home: const MainDashboard(),
+      // ★ 시작 화면을 무조건 MainDashboard로 고정하지 않고, 로그인 상태에 따라 분기합니다.
+      home: StreamBuilder<AuthState>(
+        stream: Supabase.instance.client.auth.onAuthStateChange,
+        builder: (context, snapshot) {
+          // 출입증(Session)을 확인
+          final session = snapshot.data?.session;
+          
+          if (session != null) {
+            // 출입증이 있으면(로그인 상태) 유저님의 원래 화면인 MainDashboard()로 바로 이동!
+            return MainDashboard();
+          } else {
+            // 출입증이 없으면(로그아웃 상태) 외부인을 막기 위한 LoginScreen() 띄움!
+            return LoginScreen();
+          }
+        },
+      ),
     );
   }
 }
