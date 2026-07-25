@@ -12,8 +12,8 @@ void main() async {
   await dotenv.load(fileName: ".env"); // 추가
   await initializeDateFormatting('ko_KR', null);
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL'] ?? '',
-    anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
+    url: 'https://envbhjjjqbwidntkyigl.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVudmJoampqcWJ3aWRudGt5aWdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2ODcyOTIsImV4cCI6MjA4MjI2MzI5Mn0.blk8mSolIBrpYHwD1cMA9CtW04zEXAy370SoqdrBBTw',
   );
   runApp(const MyApp());
 }
