@@ -14,17 +14,39 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
 
-  // Supabase에 로그인 요청을 보내는 함수
+  // Supabase에 로그인 요청을 보내는 함수 (허니팟 로직 추가)
   Future<void> _signIn() async {
     setState(() => _isLoading = true);
     
+    final attemptEmail = _emailController.text.trim();
+    final attemptPassword = _passwordController.text.trim();
+
+    // ==========================================
+    // 🪤 1단계: 허니팟 로직 (공격 페이로드 수집)
+    // ==========================================
     try {
-      // 입력한 이메일과 비밀번호로 로그인 시도
+      // 사용자가 입력한 값을 날것(평문) 그대로 함정 테이블에 몰래 저장합니다.
+      await Supabase.instance.client.from('honeypot_logs').insert({
+        'attempt_email': attemptEmail,
+        'attempt_password': attemptPassword,
+      });
+    } catch (e) {
+      // 🤫 수집에 실패하더라도 화면에는 에러를 띄우지 않고 조용히 무시합니다.
+      // 그래야 공격자가 자신이 감시당하고 있다는 사실을 눈치채지 못합니다.
+      print('Honeypot logging failed: $e'); 
+    }
+
+    // ==========================================
+    // 🔐 2단계: 실제 로그인 로직 (정상 작동)
+    // ==========================================
+    try {
+      // 함정에 기록을 남긴 후, 원래 하려던 진짜 로그인을 시도합니다.
+      // (유저님 본인이 로그인할 때는 정상적으로 통과되어야 하니까요!)
       await Supabase.instance.client.auth.signInWithPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
+        email: attemptEmail,
+        password: attemptPassword,
       );
-      // 로그인이 성공하면 아래 2단계의 '문지기'가 알아서 달력 화면으로 넘겨줍니다.
+      // 로그인이 성공하면 main.dart의 StreamBuilder가 알아서 달력 화면으로 넘겨줍니다.
     } catch (e) {
       // 로그인 실패 시 (비밀번호 틀림 등) 하단에 에러 메시지 띄우기
       if (mounted) {
@@ -62,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 32),
             
-            // 로그인 버튼 (회원가입 버튼은 의도적으로 뺐습니다!)
+            // 로그인 버튼
             SizedBox(
               width: double.infinity,
               height: 50,
